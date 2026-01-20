@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+// PENTING: Baris ini wajib ada agar Laravel kenal dengan Controller Anda
 use App\Http\Controllers\AgendaController;
 
 /*
@@ -19,4 +20,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+// Route ini otomatis melayani semua fungsi:
+// GET    (Lihat data)   -> index
+// POST   (Simpan data)  -> store
+// PUT    (Edit data)    -> update
+// DELETE (Hapus data)   -> destroy
 Route::apiResource('agenda', AgendaController::class);

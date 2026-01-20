@@ -2,11 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Agenda extends Model
 {
-    protected $table = 'AGENDA'; 
-    protected $fillable = ['judul', 'keterangan']; // Tambahkan judul
-    public $timestamps = true; // Aktifkan karena Anda meminta created_at & updated_at
+    use HasFactory;
+    
+    // Pastikan nama tabel benar (jamak)
+    protected $table = 'agendas';
+
+    protected $fillable = [
+        'judul',
+        'deskripsi', // Harus sama dengan database
+        'status',
+    ];
 }

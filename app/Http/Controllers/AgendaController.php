@@ -7,38 +7,83 @@ use Illuminate\Http\Request;
 
 class AgendaController extends Controller
 {
-    public function index() {
-        return response()->json(Agenda::orderBy('created_at', 'desc')->get(), 200);
+    // GET: Ambil semua data agenda
+    public function index()
+    {
+        // Mengambil data urut dari yang terbaru
+        return Agenda::orderBy('created_at', 'desc')->get();
     }
 
-    public function store(Request $request) {
-        $agenda = Agenda::create([
-            'judul' => $request->judul,
-            'keterangan' => $request->keterangan
+    // POST: Simpan agenda baru
+    public function store(Request $request)
+    {
+        // Validasi input agar sesuai kolom database
+        $validated = $request->validate([
+            'judul' => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'status' => 'nullable|string', // Bisa kosong, default 'pending'
         ]);
-        return response()->json($agenda, 201);
-    }
 
-    public function show($id) {
-        $agenda = Agenda::find($id);
-        return $agenda ? response()->json($agenda) : response()->json(['m' => 'Data tidak ditemukan'], 404);
-    }
-
-    public function update(Request $request, $id) {
-        $agenda = Agenda::find($id);
-        if($agenda) {
-            $agenda->update($request->all());
-            return response()->json($agenda);
+        // Jika status kosong, isi default 'pending'
+        if (empty($validated['status'])) {
+            $validated['status'] = 'pending';
         }
-        return response()->json(['m' => 'Data tidak ditemukan'], 404);
+
+        // Simpan ke database
+        $agenda = Agenda::create($validated);
+
+        return response()->json([
+            'message' => 'Agenda berhasil dibuat',
+            'data' => $agenda
+        ], 201);
     }
 
-    public function destroy($id) {
+    // GET: Ambil detail 1 agenda
+    public function show($id)
+    {
         $agenda = Agenda::find($id);
-        if($agenda) {
-            $agenda->delete();
-            return response()->json(["message" => "Data berhasil dihapus"]);
+
+        if (!$agenda) {
+            return response()->json(['message' => 'Data tidak ditemukan'], 404);
         }
-        return response()->json(['m' => 'Data tidak ditemukan'], 404);
+
+        return $agenda;
+    }
+
+    // PUT: Update agenda
+    public function update(Request $request, $id)
+    {
+        $agenda = Agenda::find($id);
+
+        if (!$agenda) {
+            return response()->json(['message' => 'Data tidak ditemukan'], 404);
+        }
+
+        $validated = $request->validate([
+            'judul' => 'sometimes|string|max:255',
+            'deskripsi' => 'sometimes|string',
+            'status' => 'sometimes|string',
+        ]);
+
+        $agenda->update($validated);
+
+        return response()->json([
+            'message' => 'Agenda berhasil diupdate',
+            'data' => $agenda
+        ]);
+    }
+
+    // DELETE: Hapus agenda
+    public function destroy($id)
+    {
+        $agenda = Agenda::find($id);
+
+        if (!$agenda) {
+            return response()->json(['message' => 'Data tidak ditemukan'], 404);
+        }
+
+        $agenda->delete();
+
+        return response()->json(['message' => 'Agenda berhasil dihapus']);
     }
 }
